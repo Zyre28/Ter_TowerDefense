@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "PaperFlipbookComponent.h"
 #include "UA_Game.h"
 #include "MC.generated.h"
 
@@ -27,6 +28,8 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	
+	UPROPERTY(EditAnywhere, Category = "UI", meta = (AllowPrivateAccess = "true"))
+	TSubclassOf<UUserWidget> WidgetClass;
 
 	// Input 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category ="Input", meta = (AllowPrivateAccess = "true"))
@@ -66,16 +69,39 @@ protected:
 	TObjectPtr<class AGenerateManager> GenerateManager;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Level|Resources")
 	TObjectPtr<class AResourceManager> ResourceManager;
-
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Player|Stats")
-	float MaxHealth = 100.f;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Player|Stats")
-	float CurrentHealth = 100.f;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Player|Stats")
 	float Robustness = 0.f;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Player")
+	TObjectPtr<class UPaperFlipbookComponent> FlipbookComponent;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player|Animations")
+	TObjectPtr<class UPaperFlipbook> FB_Idle;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player|Animations")
+	TObjectPtr<class UPaperFlipbook> FB_Walk_Up;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player|Animations")
+	TObjectPtr<class UPaperFlipbook> FB_Walk_Down;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player|Animations")
+	TObjectPtr<class UPaperFlipbook> FB_Walk_Left;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player|Animations")
+	TObjectPtr<class UPaperFlipbook> FB_Walk_Right;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player|Animations")
+	TObjectPtr<class UPaperFlipbook> FB_Walk_UpLeft;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player|Animations")
+	TObjectPtr<class UPaperFlipbook> FB_Walk_UpRight;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player|Animations")
+	TObjectPtr<class UPaperFlipbook> FB_Walk_DownLeft;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player|Animations")
+	TObjectPtr<class UPaperFlipbook> FB_Walk_DownRight;
 	
 public:	
 	virtual void Tick(float DeltaTime) override;
@@ -89,6 +115,7 @@ public:
 	void OnDeath();
 	bool getIsDead() { return bIsDead; }
 	
+	void Healing(int32 _CurrentHealth);
 	void SetCurrentHealth(int32 CurrentHealth);
 	
 	TObjectPtr<AGenerateManager> GetGenerateManager();
@@ -97,6 +124,8 @@ private :
 	void Move(const struct FInputActionValue& Value);
 	void Jump_();
 	void SpawnPlantInGrid(TSubclassOf<class APlantBase> PlantClass);
+	
+	void UpdateFlipBookAnimation();
 	
 	UPROPERTY()
 	UUA_Game* GameInstance;

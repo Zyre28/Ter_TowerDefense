@@ -3,31 +3,17 @@
 
 APlantBullet::APlantBullet()
 {
-	PrimaryActorTick.bCanEverTick = true;
-	FireInterval = 5.f;
-	FireAmount = 25;
-}
-
-void APlantBullet::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
-	TimeSinceLastBullet += DeltaTime;
-	if (TimeSinceLastBullet>= FireInterval)
-	{
-		TimeSinceLastBullet = 0.f;
-		Fire();
-	}
 }
 
 void APlantBullet::Fire()
 {
 	if (!BulletClass) return;
 
-	FVector Origin, Extent;
-	Mesh->GetLocalBounds(Origin, Extent);
+	PlayShootAnimation();
+	//FVector Origin, Extent;
+	//FlipbookComponent->GetLocalBounds(Origin, Extent);
     
-	FVector SpawnLocation = GetActorLocation() + FVector(0.f, 0.f, Extent.Z);
+	FVector SpawnLocation = GetActorLocation() + FVector(0.f, 0.f, BulletSpawnHeight);
 	FRotator SpawnRotation = FRotationMatrix::MakeFromX(FVector::RightVector).Rotator();
 
 	FActorSpawnParameters SpawnParams;
@@ -43,8 +29,17 @@ void APlantBullet::Fire()
 	if (Bullet)
 	{
 		Bullet->InitDirection(FVector::RightVector);
-		Bullet->Damage = FireAmount;
+		Bullet->Damage = ActionValue_1;
 		//UE_LOG(LogTemp, Warning, TEXT("Plant [%d,%d] fired a bullet of %d damages"),
 		//	GridRow, GridCol, FireAmount);
+	}
+}
+
+void APlantBullet::SetUniqueUpgrades(TArray<int32> Upgrades)
+{
+	Super::SetUniqueUpgrades(Upgrades);
+	if (Upgrades[3] == 1)
+	{
+		NumberOfBullets *= 2.0f;
 	}
 }

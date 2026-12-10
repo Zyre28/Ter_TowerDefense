@@ -1,0 +1,556 @@
+﻿Travaux d'Etude et de Recherche : 
+Apprentissage et Conception d’un jeu vidéo sous Unreal Engine 5
+
+
+
+
+  
+
+       Dubleumortier Thomas
+         M1 Informatique Université d’Artois
+        Supervisé par : Jean-Marie Lagniez
+
+
+
+
+
+
+
+
+
+
+Ce rapport présente l’avancement d’un projet lors d’un  Travail d'Étude et de Recherche (TER)  en fin de première année en Master Informatique à l’Université d’Artois sous la direction de mon tuteur Jean-Marie Lagniez.
+
+
+Avant de rentrer dans les détails nous souhaitons expliquer le contexte nous ayant amené à choisir le TER.
+Voulant faire une M2 ILJ (Ingénierie logicielle pour les jeux) nous voulions donc faire ce projet de fin d’année dans le domaine du jeu vidéo, 2 choix s’offraient donc à nous, le premier était de faire un stage dans le jeu vidéo, le second était de faire un TER.
+Le problème étant que nous n’avions avant cette année de master, encore  jamais utilisé de logiciel de moteur de jeu que ce soit dans le cadre de nos études à Calais ou en dehors, pour encore durcir la tâche nous avons dû passer un tier de l’année scolaire sans ordinateur personnel  (la perte arrivant durant la période des game jam…) limitant toujours plus notre portfolio potentiel.
+De ce fait notre manque total d'expérience dans le domaine a grandement limité les recherches/résultats obtenus pour la première option qu’était le stage, le second (TER) est devenu naturellement le choix le plus profitable, permettant d'amorcer un début de projet sérieux pouvant servir à emmagasiner de l’expérience pour trouver de futurs opportunités.
+
+Ce TER a comme objectif principal de nous  familiariser avec le processus complet de création d’un jeu vidéo.
+Cela comprend donc un large éventail de compétences à acquérir, allant de l’analyse et de la planification en amont des besoins du jeu/projet, à sa supposée direction artistique, son déroulement, son game design et bien évidemment l’apprentissage de son moteur (ici Unreal Engine 5).
+La complétion du jeu n’était pas demandée mais il était nécessaire, à la fin de ce TER de  10 semaines, d’aboutir à un prototype permettant de montrer clairement notre  implication et le potentiel de notre projet.
+
+
+Pour ce projet nous avons donc fini par choisir un genre bien connu de tous, bien que pas le plus populaire, le Tower Defense, le sujet étant libre une partie de l’argumentaire pour réside dans une préférence personnelle, mais il cela est en rien la seule raison, il est important de noter que le genre présente des règles et mécaniques claires, structurées et codifiés, ce qui est propice pour un projet de développement individuel, qui plus est pour une première expérience dans le domaine.
+Afin d'apporter une dimension supplémentaire au projet, nous avons choisi d'y mélanger les mécaniques d'un sous-genre encore peu exploité : le  Roguelite, celui-ci permet de rajouter une profondeur au niveau gameplay tout comme au niveau technique. 
+
+
+Ce rapport s’articulera autour de trois parties.
+Nous commencerons par un état de l’art, cela nous permettra de définir les genres dont se puisent ce projet, d’en analyser leurs codes pour en déduire les besoins techniques qu’ils impliquent.
+Puis dans un second temps, nous  analyserons le travail réalisé lors de ce projet, les problèmes rencontrés, les choix techniques qui ont été fait, l’architecture choisie… 
+Et pour finir, nous ferons le bilan de ce TER, nous parlerons de ce que nous avons appris, des compétences acquises et du potentiel d’évolution du projet.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Plan du rapport :
+
+
+1/ Etat de l’art
+
+
+1.1 Le Tower Defense 
+1.1.1 C’est quoi ? Définition du genre
+1.1.2 Mécaniques fondamentales du genre
+1.1.3 Plants vs Zombies’ like
+1.2 Le Rogue Lite 
+1.2.1 C’est quoi ? Définition du genre
+1.2.2 Mécaniques fondamentales du genre
+1.3 La combinaison des deux genres (?)
+1.3.1 Opportunités et défis de cette combinaison 
+1.3.2 Implications pour notre projet
+1.4 Unreal Engine 5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2/ Description du travail réalisé
+
+
+2.1 Objectif et périmètre du projet
+2.2 Phase d’apprentissage
+2.3 Phase de conception et game design 
+2.4 Architecture du projet
+2.5 Mécaniques clefs
+2.6 L’interface utilisateur
+2.7 Résultats du prototype
+
+
+3/ Bilan du TER 
+3.1 Compétences et connaissances acquises 
+3.2 Difficultés rencontrées
+3.3 Fonctionnalités manquantes (?)        
+3.4 Perspectives et améliorations possibles 
+
+
+Conclusion générale 
+ 
+
+
+
+
+
+
+
+
+
+
+1/ Etat de l’art
+
+
+Dans cette première partie nous parlerons de l’état actuel des genres dont s’inspirent notre jeu : le Tower Defense et le Rogue Lite, mais aussi de ce qui a déjà été fait à la trancher entre ces 2 genres et pour finir nous allons expliquer notre choix du moteur de jeu utilisé.
+1.1 Tower Defense
+
+
+Tout comme l’indique le titre nous nous focaliserons sur le genre du Tower Defense dans cette partie, nous définirons le genre, analyserons ses mécaniques phares et terminerons sur un sous genre très important pour notre jeu, le Plante vs Zombies’ like. 
+
+
+        1.1.1 C’est quoi ? Définition du genre  
+
+
+
+
+Le TD, contraction très utilisée pour 
+Tower Defense, est un genre de vidéo 
+plutôt populaire apparu officieusement
+ dans les années 1990 mais s’est réellement vu codifié dans la grande période des maps 
+modées des mastodontes qu’étaient StarCraft et WarCraft III.
+
+
+
+
+
+
+
+
+Traditionnellement cela consistait à défendre une zone (d’où le DEFENSE) contre des vagues successives d'ennemis se déplaçant sur un itinéraire/chemin fixe, pour cela le joueur est amené à planifier ses défenses, définies principalement par des *tours* qui étaient plaçables en dehors des tronçons que prennent les ennemis.
+  
+
+Le concept de tour dans les TOWER defenses est très important car elles sont le cœur du gameplay de tous les jeux du genre, elles représentent toutes les unités que le joueur peut placer, toutes ayant leur unicité, elles constituent le principal moyen d'interaction du joueur avec l'avancée ennemie.
+Le genre resta très niche à l’époque mais connut une grande montée de popularité à l'arrivée des jeux flash sur navigateurs dans les années 2000 avec des jeux tels que Bloons TD, Kingdom Rush ou encore Plants vs Zombies ayant amené une bouffée d’air frais au genre.
+  
+
+Bloons TD, développé par Ninja Kiwi, a introduit des couches stratégiques complexes : variété de types de tours, chemins d'amélioration distincts et une hiérarchie d'ennemis dotés de résistances et de comportements propres. Kingdom Rush, sorti en 2011, a quant à lui réussi à fusionner les mécaniques du Tower Defense avec des éléments RPG en introduisant des unités héros, des arbres de compétences et des systèmes d'amélioration pour chaque tour, des innovations qui sont depuis devenues des standards du genre. 
+Pour finir, Plants vs. Zombies a représenté un tournant en s'adressant à un public bien plus large que les amateurs de stratégie habituels, notamment en apportant une lisibilité exemplaire au gameplay, corrigeant ainsi l'un des défauts récurrents du genre. 
+
+
+Si l'histoire du Tower Defense permet de comprendre son évolution, c'est avant tout à travers ses mécaniques de jeu que le genre se définit aujourd'hui. L'étude de ces mécaniques est donc essentielle pour identifier les fonctionnalités nécessaires à la conception de notre prototype. 
+
+
+        1.1.2 Mécaniques fondamentales du genre
+
+
+Un Tower Defense est régi par un ensemble de mécaniques coeurs interdépendantes présentes dans n’importe lequel de ses sous genres :
+
+
+* Les vagues d’ennemis
+
+
+Les ennemis apparaissent par groupes et se déplacent sur un chemin prédéfini conduisant à la zone à défendre, avec une difficulté croissante en fonction de son avancée, les groupes ayant leur spécificités c’est au joueur de bien réagir ou anticiper au mieux en conséquences.
+
+
+* L’agencement des tours
+
+
+        Surement la mécanique la plus iconique du genre, le joueur dispose d’un ensemble de tours à utilité varié qu’il doit disposer stratégiquement pour réussir à bloquer l’avancé ennemi. Les tours ayant toutes leurs caractéristiques propres ne les rendant jamais universellement optimales, le choix et positionnement de ces dernières est primordial.
+
+
+
+
+
+
+
+
+* Le système économique
+
+
+        C’est la mécanique qui crée toute la profondeur du gameplay, chaque chose doit avoir un prix, ce qui implique une génération de cette ressource et donc toute une économie qui servira à rythmer le jeu, puisque tout à un coup il est primordial de réfléchir à optimiser la valeur de chaque achat et pourquoi pas d’augmenter sa puissance monétaire pour contrer l’augmentation de difficulté croissante des ennemis.
+
+
+* Une condition d’échec claire et omniprésente
+
+
+Le genre demandant de défendre une zone/entité il est alors nécessaire que cette dernière soit le cœur de la condition de victoire et défaite. Ce système crée la pression nécessaire pour que chaque décision de placement ait un poids réel, elle est la raison des jeux.
+
+
+
+
+Bien que ces mécaniques soient communes à la majorité des Tower Defense, certains sous-genres proposent des variations importantes dans leur mise en œuvre.
+        1.1.3 Plants vs Zombies’ like  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Comme vu précédemment le genre du TD a connu des évolutions au fil du temps, mais la plus marquée et connue de tous est très certainement les Plantes vs Zombies like, un sous genre très unique tout droit venu comme nom le suggère du jeu Plants vs Zombies.
+Dans Plants vs. Zombies, le joueur doit défendre son domicile contre des vagues de zombies progressant depuis la droite de l'écran, en plaçant des plantes (équivalence d’une tour) sur une grille dont chaque ligne constitue un couloir, cela implique donc que chaque ligne doit être défendu de façon indépendante bien que les ressources disponibles soient globales.  
+
+
+Un autre point de démarcation est sa structure spatiale, en effet tandis que jusque là, les ennemis suivaient un chemin fixe avec des tours aux abords, ici les 2 dimensions sont mixées, les tours et ennemis se retrouvent sur le même plan et interagissent directement avec l’autre partie, cela impose de repenser entièrement le positionnement et rôle de chaque tour et comment elles pourraient interagir entre elles.
+
+
+De plus, là où sur un TD traditionnel la génération de ressource se fait sans participation active du joueur, souvent juste via l'élimination d’ennemis, ici c’est à nous de créer notre propre économie à coup de génération de Soleil (la monnaie du jeu), cela implique donc une idée d’augmentation non linéaire de l’économie puisque cela dépend de nos priorités, la gestion de ressource n’est donc plus une contrainte mais un choix stratégique de notre part.
+
+
+Enfin, l’un des grands plus du jeu réside dans la lisibilité de son gameplay, un tournesol produit du soleil, un lance-pois tire des pois (projectiles), il n’y a ici aucune ambiguïté. 
+De même, chaque type de zombie communique visuellement sa particularité : un zombie avec un cône de signalisation est plus résistant qu’un zombie sans, un zombie avec un seau en métal l’est donc encore plus, par contre un champi aimant, comme son nom l’indique est un aimant peut donc aimanter le seau en métal.
+Alors que la majorité des TD ne sont pas très visibles sur ce qui arrive dans le jeu, cette lisibilité des unités et le découpage en grille permet d'aérer grandement le jeu et permet une prise en main d’un public plus vaste sans pour autant renier sur la profondeur réel du jeu.
+  
+
+ blablabla
+ 
+
+   La phase de gameplay la moins lisible du jeu               Un moment totalement banal du TD classique
+
+
+C’est grâce à ces changements que le genre a su s’ouvrir au grand public et sortir de ses petites niches communautaires, et c’est pour ces raisons que nous avons choisi de nous baser sur ce sous genre spécifiquement pour notre jeu.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+1.2 Le Rogue Lite 
+
+
+En miroir de la partie précédente nous nous focaliserons ici sur le genre du RogueLite, nous définirons le genre et analyserons ses mécaniques phares.
+1.2.1 C’est quoi ? Définition du genre
+  
+
+Un RogueLike, c’est un genre basé sur un jeu en ASCII des années 90 appelé  Rogue qui reprend totalement l’essence de son gameplay.
+C’est un genre qui est souvent associé à 3 principes fondamentales, la mort est permanente (tu perds donc entièrement ta progression et repars de zéro), le monde ou niveau est généré procéduralement (chaque partie est donc en théorie différente), et ton personnage doit pouvoir subir des améliorations au fil de la partie.
+
+
+Pourquoi parler de Roguelike alors que notre sujet est le  RogueLite ? La distinction est sujette à débat car bien qu’il ait eu des essais avec le  “Berlin Interpretation” (tentative communautaire de définir le genre) par exemple, il n’existe aucune définition officielle des termes et il arrive que des développeurs les interchangent. Mais dans le monde culturel cela serait car le  Lite n’est qu’une évolution visant à simplifier le Like.
+Le RogueLike étant par définition (déduite) extrêmement punitif n’était pas accessible pour le grand public l’obligeant à une popularité très réduite, de là est né le  RogueLite.
+
+
+En effet ils partagent cette même mort définitive et ce même principe de niveaux procéduraux devant garantir l’unicité d’une partie sauf qu' ici la mort tout comme la réussite d’une partie n’est pas une fin pour autant, en effet toutes les actions effectuées jusqu’à cette mort ou réussite peuvent permettre une progression en dehors d’une partie amenant à une évolution du gameplay lors des parties suivantes.
+  
+
+Le grand représentant et celui qui a popularisé ce genre est The Binding of Isaac sorti en 2011 par Edmund McMillen, dans ce jeu chaque partie commence avec les mêmes statistiques et capacités de base, mais le joueur peut débloquer dans ces dernières de nouveaux personnages jouables, niveaux, difficultés, objets, ennemis… pour les parties suivantes.
+Finalement, la fin du jeu ne devient qu’un prétexte pour débloquer tout ce que le jeu a à offrir et expérimenté plein de choses étant donné que les parties sont relativement courtes, uniques et pourtant peu punitives.
+
+
+Il est nécessaire de noter que contrairement au TD qui est un genre qui se suffit à lui même un jeu ne peut se suffir du genre RogueLite, c’est une surcouche applicable à un genre de jeu, on peut être un Tower Defense RogueLite, ou un jeu de poker RogueLite mais jamais uniquement un RogueLike puisque l’idée est de définir des règles à un gameplay existant, une structure de progression mais pas le gameplay en lui même.
+
+
+Au-delà des débats entourant sa définition exacte, le Roguelite se caractérise par un ensemble de mécaniques récurrentes que l'on retrouve dans la majorité des jeux du genre. 
+  
+1.2.2 Mécaniques fondamentales du genre
+
+
+
+
+Un RogueLite est régi par un ensemble de mécaniques définissant son identité: 
+
+
+* La génération procédurale
+        
+Les niveaux, les ennemis, les récompenses et autres événements sont générés aléatoirement à chaque partie, cela pousse le joueur à s’adapter aux choix qui lui sont présentés et modifie sa façon de jouer empêchant le sentiment de monotonie tout en donnant envie de réessayer pour voir ce que le jeu a encore de nouveau à offrir.
+
+
+* La mort permanente
+
+
+C’est la mécanique la plus connue du genre, mourir signifie la fin complète de l’aventure ce qui lui donne un poids et engrange une certaine pression mais aussi un sentiment d’accomplissement lors de la réussite d’une partie.
+
+
+* Une progression méta
+
+
+        C’est ici la grosse différence (supposée) entre le Like du Lite, certains de nos accomplissements sont gardés entre nos parties et influencent les prochaines ce qui crée des objectifs et une idée de progression chez le joueur.
+
+
+
+
+Les caractéristiques présentées montrent que le Roguelite constitue davantage une couche de conception qu'un genre de gameplay autonome. Il peut ainsi être combiné à de nombreux genres existants, dont le Tower Defense. Qui plus est, le mélange entre les 2 jours est encore assez peu réellement exploité en tant que vrai sous-genre principal dont tourne autour le jeu.
+Bien que beaucoup de jeux empruntent ponctuellement des mécaniques issues du Roguelite, peu d'entre eux placent réellement cette dimension au cœur de leur expérience de Tower Defense  n’en font que quelque chose de secondaire...  Il est donc pertinent d'étudier les opportunités offertes mais aussi les contraintes de cette association.
+
+
+1.3 La combinaison des deux genres 
+
+
+Comme annoncé il n’existe que peu de jeu du type assumant leur côté RogueLite, ils en reprennent tous
+1.3.1 Opportunités et défis de cette combinaison 
+1.3.2 Implications pour notre projet
+
+
+
+
+
+
+
+
+
+
+1.4 Unreal Engine 5
+
+
+Après avoir trouvé ce qu’on veut faire, il devient essentiel de choisir quels outils 
+nous servirons au mieux à le faire. Pour ce TER, nous avons opté pour Unreal 
+Engine 5 (UE5) créé par Epic game et sorti en 2022, et cette section servira à 
+justifier notre choix par rapport aux besoins du projet et des objectifs 
+pédagogiques recherchés par le TER.
+
+
+Pourquoi Unreal Engine ?
+
+
+  
+
+Unreal Engine 5 est la cinquième édition du moteur d'Epic Games, concurrent direct de 2 autres gros acteurs sur ce marché, Unity et le plus récent Godot, ils forment à trois (bien que Godot soit bien plus petit actuellement), les options les plus connues du grand publics pour pouvoir faire n’importe quel type de jeu et donc les plus documentés (là où il existe quelques autres moteurs pour des styles très précis tel que RPG Maker pour les JRPG ou Ren’Py pour les visuals novels).
+
+
+Unreal dispose de plusieurs avantages par rapport à ses paires : 
+
+
+* Son moteur est très mature et très professionnalisant
+
+
+        En effet, UE5 est un éditeur très plébiscité par l’industrie du jeu vidéo, que ce soit par des grands noms du domaine comme Bandai Namco ou CD Projekt que des studios indépendants comme Sandfall Interactive. Autant de confiance en un moteur par des acteurs sérieux du domaine approuve donc de sa maturité et implique que savoir l’utiliser est une compétence directement valorisable sur le marché, d’ailleurs même en dehors du domaine du jeu car comparé aux autres moteurs, UE5 d’ailleurs est très utilisé dans d’autres domaines que le jeu vidéo (décor, animations, publicité, simulation) ce qui ouvre encore plus de porte via son apprentissage.  
+
+
+* Dispose du système de blueprint le mieux intégré et renseigné
+
+
+        Tout comme Unity, UE5 contient un système de blueprint directement intégré au moteur, le un système de programmation interne propre aux moteurs de jeux ayant pour but d’être le plus visuel possible pour l’utilisateur.
+La différence est que Unity repose principalement sur le C#, Unreal Engine lui permet de réaliser une grande partie du développement directement via Blueprint.
+Ici le système n’est pas qu’un plus mais une alternative quasi totale à la programmation traditionnelle, ce qui signifie que nous pouvons coder de 0 un jeu uniquement en langage visuel, sans écrire (ni donc devoir connaître) une seule ligne de code en langage traditionnel.  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+* Est extrêmement bien documenté 
+
+
+        Grâce aux possibilités qu’offre le blueprint aux non initiés au codage, cette partie de UE5 est très utilisée et est en conséquence très documentée, autant par les développeurs que par la  communauté. 
+Et la même chose pourrait être dite sur le logiciel en général, le moteur dispose  d’une documentation et de ressources pédagogiques officielles très complètes et souvent mis à jour ce qui rend son apprentissage bien plus agréable et rapide.
+
+
+
+
+
+
+Au final nous avons opté pour UE5 car il était en adéquation avec les objectifs du projet, bien qu’un Tower Defense 2D isométrique ne demande pas la puissance graphique que peut permettre ce moteur (qui est plus pensé pour les productions d’envergures) , il contient énormément de système avancé (Gameplay Ability System, AI Perception, Behaviour Trees) qui aurait pu nous être utile dans le cadre de notre projet ou alors au delà pour des extensions futurs.
+Bien que UE5 a des fonctionnalités dépassant les besoins d’un projet de 10 semaines sur un premier jeu, nous jugeons son utilisation pertinente  dans le contexte d’apprentissage et de recherche du TER, et encore plus dans celui de notre montée en compétence personnelle.
+Pour finir, le temps pour mener à bien le projet étant très limité, encore plus en partant de 0 dans le domaine. Nous avons jugé bon de partir sur un moteur très documenté qui se base sur un langage, certe modifié, mais que nous connaissions déjà : le C++ (tandis qu’il aurait aussi fallu apprendre le C#) en plus d’un langage entier pensé pour les néophytes (blueprint), qu’on pourrait penser ça anecdotique pour un programmer cela est très utile pour apprendre à utiliser les outils du logiciel et à comprendre son fonctionnement global dans un premier temps.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2/ Description du travail réalisé
+
+
+Maintenant que nous avons fini de définir le contexte de notre projet et les spécifications techniques, il est temps d’expliquer les objectifs de notre projet, sa conception, son déroulement, puis terminerons sur l’état final de notre projet.
+2.1 Objectif et périmètre du projet
+
+
+Pour revenir à ce que avons mentionné précédemment , le but du projet est de concevoir un jeu vidéo à partir d’un cahier des charges que nous avons nous mêmes défini, en accord avec notre référent, le genre du jeu et les outils utilisés n’étant pas restreint si ils étaient justifiés .
+Le projet vise la réalisation d'un prototype fonctionnel sous Unreal Engine 5 pour PC Windows. L'objectif n'est pas de produire un jeu complet mais de valider les principales mécaniques de gameplay, la navigation sur la carte de progression et les systèmes fondamentaux du Tower Defense Rogue Like. 
+Pour cela, nous avons choisi de développer un jeu de type Tower Defense intégrant des mécaniques de Rogue Like, le gameplay principal s'inspirant notamment de certains jeux comme Plants vs Zombies, tout en ajoutant des fonctionnalités propres à notre projet. 
+
+
+
+
+En pratique, notre jeu est une grille sur laquelle chaque case peut contenir une plante (équivalent d’une tour), les plantes ont toutes leurs spécialisations et spécificités.
+Les ennemis arrivent de la droite d’une ligne pour aller vers la gauche, rencontrer une plante ou un joueur déclenche une réaction de sa part.
+De même, le joueur peut se déplacer sur le terrain et interagir avec les ennemis ou les cases de la grille.
+Une phase de jeu se termine par une défaite si un ennemi atteint l'extrémité défendue de la grille ou si les points de vie du joueur tombent à zéro, et au contraire une victoire si aucune condition de défaite n’a été activée jusqu’à la mort du dernier ennemi.   
+
+
+Là intervient le côté RogueLike, chaque partie correspond à une carte composée de plusieurs niveaux qui sont générés procéduralement.
+Pour cela, nous nous étions fixé comme objectif de réaliser un nœud principal et deux nœuds secondaires d’une liste imaginée, afin de valider le fonctionnement de la boucle de jeu Rogue Like. 
+
+
+Les nœuds principaux correspondent aux véritables phases de jeu sur la grille, tandis que les nœuds secondaires permettent au joueur d'améliorer ses défenses ou de renforcer son personnage avant les affrontements suivants. 
+
+
+- Tower Defense (gameplay/principaux) :
+
+
+- Feu de camp: niveau où le but est de survivre à une horde ennemie qui
+s’intensifie au fil du niveau tout en se développant (économie + défense)
+parallèlement,
+- Rempart : niveau où le but est de résister à une énorme vague uniquement
+avec une quantité de ressources limitées,
+- Frontière : niveau représentant un combat de boss.
+
+
+- Niveaux spéciaux (secondaires) :
+
+
+- Zone de ravitaillement : noeud où on peut commercer et/ou se reposer
+moyennant ressources,
+- Bassin de mutation : niveau lié aux améliorations des unités,
+- Bassin sanguin : niveau lié à des améliorations alliés uniques mais exigeant
+des contreparties,
+- Refuge : niveau lié à l'obtention de nouvelles unités.
+
+
+
+
+
+
+
+
+
+
+Enfin, conformément aux principes du Roguelike, une défaite met fin à la partie en cours. Certaines informations et améliorations persistantes sont néanmoins conservées afin d'influencer les parties futures. 
+2.2 Phase d’apprentissage
+
+
+Bien que le but fonctionnel du projet soit d’aboutir à un prototype, il ne faut pas perdre de vue que le premier objectif d’un TER est pédagogique.
+N’ayant jamais fait de jeu vidéo de façon sérieuse ou utilisé Unreal Engine 5 (ou tout autre moteur de jeu), il est donc important de s’attarder sur l’apprentissage des outils nécessaires à un tel projet.
+
+
+Nous avons commencé par essayer de prendre en main UE5, le moteur étant connu pour avoir un affichage très rempli il n’était pas aisé de trouver un point de départ, nous avons donc opté dans un premier temps pour une phase totalement externe à notre développement du jeu où nous avons analysés des tutoriels en ligne sur diverse sujet de base comme la gestion de scène (le terrain où se passe le jeu et les exécutions de programmes), des déplacements, des inputs (entrées sorties des périphériques) que nous avons ensuite essayé de reproduire, cela nous a permis de commencer sur des bases relativement propres.
+
+
+Pour accélérer notre compréhension du moteur (et aussi car les tutoriels les mieux fait pour débuter sont sur blueprint) nous avons commencé à faire ce tour du moteur en blueprint et cela a en effet permis de comprendre plus facilement les bases du moteur, son système de composant, sa logique événementielle et surtout sa logique UI (interface utilisateur), néanmoins nous n’avons pas tenté l'expérience au delà, bien qu’il semble bien pensé nous trouvions tout de même plus agréable et moins restrictif de coder en C++ pour la partie technique car il faut une certaine connaissance préalable des blocs blueprint existant pour pouvoir arriver aux mêmes résultats.
+
+
+Une fois le minimum requis pour se déplacer sur une scène, nous avons commencé à nous intéresser aux diverses systèmes internes du moteur qui auraient pu être liés à notre jeu.
+De cette façon, nous avons fait de premiers test du système de Nav Mesh et de AI Perception.
+
+
+Le premier permet de définir une zone sur laquelle des personnages non joueurs peuvent  naviguer, et le second est un composant que l’on peut donner à une entitée contrôlé par une IA, celui ci va permettre de détecter certains stimuli dans l’environnement, un système cherchant à simuler des sens humains tels que la vue, le toucher ou encore l’ouïe et permettre le déclenchement de réactions en fonctions de ces dernières.
+Par exemple, nous avons fait en sorte qu’un personnage non joueur ait un champ de vision de 90° devant lui, et que si le joueur passe devant lui il se déplace alors vers sa direction, tout cela dans les limites physiques fixées par le Navmesh, ou dans un autre test, un générateur d’ennemis qui envoi sur le joueur ses invocations si ce dernier se trouve n’importe où sur le Navmesh associé,  provoquant un event (une réaction ou un événement) en cas de collision entre le joueur et une des entités.
+
+
+Notre idée initial était de faire des couloirs en Navmesh représentant les lignes de notre grille et de paramétrer le système de vision pour faire tirer les plantes à la détection d’un ennemi dans une portée prédéfinie et dans l’autre sens faire avancer l’ennemie en ligne droite et le faire attaquer une plante lorsque se trouve à portée.
+Cela aurait fonctionné, mais aurait été inutilement complexe pour une logique aussi simple et linéaire qu'avancer en ligne droite et voir ce qu’il y a devant soi, de simples systèmes de détections de collisions arrivent au même résultat, permettant d’obtenir un résultat équivalent tout en réduisant la complexité globale du système.
+
+
+En dehors du code pur, il fallait trouver des moyens de rendre nos expérimentations visuelles pour nous assurer de leur réussite.
+Nous avons donc regardé les différents types de ressources graphiques utilisables dans Unreal Engine 5, notamment les meshes 3D (éléments visuels de Unreal en 3D) ainsi que le système Paper2D (équivalent 2D) destiné à la gestion des sprites et éléments bidimensionnels. 
+
+
+Cette recherche nous a conduits à la découverte des outils externes au moteur de jeu mais qui font parties intégrante du processus de développement d’un jeu, par exemple pour créer un mesh personnalisé nous avons dû nous renseigner sur un autre logiciel spécialisé dans les modèles 3D appelé Blender pour y créer notre élément puis l’importer dans UE à noter qu’il est aussi utilisé pour faire des animations, le logiciel étant assez poussé pour mériter son propre sujet nous n’avons pas eu le temps de nous attarder sur ses aspects techniques mais il nous a permis de comprendre un peu mieux le processus de création et d’importations des assets .
+  
+
+Nous nous sommes également intéressés à des outils de création graphique 2D tels que Aseprite. Toutefois, compte tenu du temps disponible, nous avons privilégié l'utilisation d'assets existants afin de concentrer nos efforts sur le développement des mécaniques de jeu. 
+Enfin, ces expérimentations ont directement influencé les choix de conception pour le projet. Les différentes solutions explorées durant cette phase d’apprentissage ont permis d’éclaircir mécaniques de jeu ainsi que les contraintes techniques qui ont guidé le développement du prototype. 
+
+
+2.3 Phase de conception et game design 
+2.4 Architecture du projet
+2.5 Mécaniques clefs
+2.6 L’interface utilisateur
+2.7 Résultats du prototype

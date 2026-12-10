@@ -3,15 +3,17 @@
 
 #include "ResourceManager.h"
 
+#include "UA_Game.h"
+
 void AResourceManager::AddResources(int32 Amount, int32 TypeResource)
 {
 	switch (TypeResource)
 	{
-		case 0: CurrentPower += Amount; break;
+		case 0: CurrentEnergy += Amount; break;
 		case 1: CurrentMoney += Amount; break;
-		default : CurrentPower -= Amount; break;
+		default : CurrentEnergy -= Amount; break;
 	}
-	UE_LOG(LogTemp, Warning, TEXT("You have now Money : %d, Power : %d"), CurrentMoney, CurrentPower);
+	UE_LOG(LogTemp, Warning, TEXT("You have now Money : %d, Power : %d"), CurrentMoney, CurrentEnergy);
 }
 
 bool AResourceManager::SpendResources(int32 Cost, int32 TypeResource)
@@ -20,9 +22,9 @@ bool AResourceManager::SpendResources(int32 Cost, int32 TypeResource)
 	{
 	case 0:
 		{
-			if (CurrentPower >= Cost)
+			if (CurrentEnergy >= Cost)
 			{
-				CurrentPower -= Cost;
+				CurrentEnergy -= Cost;
 				return true;
 			}
 			break;
@@ -37,9 +39,9 @@ bool AResourceManager::SpendResources(int32 Cost, int32 TypeResource)
 		}
 	default :
 		{
-			if (CurrentPower >= Cost)
+			if (CurrentEnergy >= Cost)
 			{
-				CurrentPower -= Cost;
+				CurrentEnergy -= Cost;
 				return true;
 			}
 			break;
@@ -65,7 +67,42 @@ int32 AResourceManager::GetCurrentMoney()
 
 int32 AResourceManager::GetCurrentPower()
 {
-	return CurrentPower;
+	return CurrentEnergy;
+}
+
+bool AResourceManager::ReloadTimer(FPlantData& PlantData, float TimeToReload)
+{
+	if (PlantData.bIsReloading)
+	{
+		return false;
+	}
+
+	PlantData.bIsReloading = true;
+	OnPlantReloading.Broadcast(PlantData.PlantName);
+
+	// ⚠️ COPIE locale pour le timer
+	FPlantData* PlantDataPtr = &PlantData;
+
+	FTimerDelegate TimerDelegate;
+	TimerDelegate.BindLambda([this, PlantDataPtr]()
+	{
+		FinishReload(*PlantDataPtr);
+	});
+
+	GetWorldTimerManager().SetTimer(
+		PlantData.ReloadHandle,
+		TimerDelegate,
+		TimeToReload,
+		false
+	);
+
+	return true;
+}
+
+void AResourceManager::FinishReload(FPlantData& PlantData)
+{
+	PlantData.bIsReloading = false;
+	UE_LOG(LogTemp, Warning, TEXT("Reloading ended"));
 }
 
 // Sets default values

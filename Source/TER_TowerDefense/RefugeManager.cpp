@@ -3,6 +3,8 @@
 #include "MC.h"
 #include "W_NewPlantPopUp.h"
 #include "W_PlantChoice.h"
+#include "UA_Game.h"
+#include "W_PlantUpgradeMenu.h"
 #include "Blueprint/UserWidget.h"
 
 ARefugeManager::ARefugeManager()
@@ -57,43 +59,21 @@ void ARefugeManager::OnEventTrigger(UPrimitiveComponent* OverlappedComp, AActor*
         UW_NewPlantPopUp* Widget = CreateWidget<UW_NewPlantPopUp>(PC, WidgetClass);
         if (Widget)
         {
-            UUA_Game* GameInstance = Cast<UUA_Game>(PC->GetGameInstance());
-            if (GameInstance)
-            {
-                FPlantData* Data = GameInstance->PlantsData.Find(TEXT("BP_PlantBullet_C"));
-                if (Data)
-                {
-                    UE_LOG(LogTemp, Warning, TEXT("Data found : InitPopUp"));
-                    Widget->InitPopUp("BP_PlantBullet_C", *Data);
-                }
-                else
-                {
-                    UE_LOG(LogTemp, Error, TEXT("Data is NULL"));
-                }
-            }
             UE_LOG(LogTemp, Warning, TEXT("Widget added to viewport"));
             if (PC)
             {
                 Widget->AddToViewport();
                 
-                PC->SetShowMouseCursor(true);
-                PC->SetInputMode(FInputModeUIOnly());
-                PC->FlushPressedKeys();
-                bPopupOpened = true;
-            }
-        }
-        UW_PlantChoice* Widget2 = CreateWidget<UW_PlantChoice>(PC, WidgetClass);
-        if (Widget2)
-        {
-            UUA_Game* GameInstance = Cast<UUA_Game>(PC->GetGameInstance());
-            if (GameInstance)
-            {
-                UE_LOG(LogTemp, Warning, TEXT("Data found : Init"));
-            }
-            UE_LOG(LogTemp, Warning, TEXT("Widget2 added to viewport"));
-            if (PC)
-            {
-                Widget2->AddToViewport();
+                FPlantData* Data = FindPlantToUnlock();
+                if (Data)
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("Data found : InitPopUp"));
+                    Widget->InitPopUp(Data->PlantName, *Data);
+                }
+                else
+                {
+                    UE_LOG(LogTemp, Error, TEXT("Data is NULL"));
+                }
                 
                 PC->SetShowMouseCursor(true);
                 PC->SetInputMode(FInputModeUIOnly());
@@ -117,4 +97,41 @@ void ARefugeManager::OnEndOfLevelTrigger(
         bool bFromSweep,
         const FHitResult& SweepResult)
 {
+}
+
+
+FPlantData* ARefugeManager::FindPlantToUnlock()
+{
+    UUA_Game* GameInstance = Cast<UUA_Game>(GetGameInstance());
+    if (!GameInstance) return nullptr;
+
+    TArray<FPlantData*> AvailablePlants;
+
+    for (auto& Pair : GameInstance->PlantsData)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("KEY: %s | Name: %s | Availability: %d | Addr: %p"),
+            *Pair.Key,
+            *Pair.Value.PlantName,
+            Pair.Value.Availability,
+            &Pair.Value);
+        
+        FPlantData& Plant = Pair.Value;
+
+        if (Plant.Availability == 0)
+        {
+            AvailablePlants.Add(&Plant);
+        }
+    }
+
+    if (AvailablePlants.Num() == 0)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Nothing found"));
+
+        FPlantData* Data = GameInstance->PlantsData.Find(TEXT("BP_PlantBullet_C"));
+        return Data;
+    }
+
+    int32 RandomIndex = FMath::RandRange(0, AvailablePlants.Num() - 1);
+    
+    return AvailablePlants[RandomIndex];
 }

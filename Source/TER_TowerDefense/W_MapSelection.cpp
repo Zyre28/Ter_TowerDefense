@@ -6,6 +6,7 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/Button.h"
 #include "Components/Image.h"
+#include "Components/TextBlock.h"
 #include "Kismet/GameplayStatics.h"
 
 void UW_MapSelection::NativeConstruct()
@@ -24,20 +25,30 @@ void UW_MapSelection::NativeConstruct()
         }
     
         BuildMap();
+        GameInstance->UpdateAchievements();
     }
 }
 
 void UW_MapSelection::BuildMap()
 {
     if (!GameInstance || GameInstance->GetMapLevels().Num() == 0) return;
-
+    
+    FString _Life = FString::Printf(TEXT("%d/%d"), (int32)GameInstance->CurrentHealth, (int32)GameInstance->MaxHealth);
+    Life->SetText(FText::FromString(_Life));
+    
+    FString _Level = FString::Printf(TEXT("%d"), GameInstance->CurrentNodeIndex + 1);
+    Level->SetText(FText::FromString(_Level));
+    
+    FString _Difficulty = FString::Printf(TEXT("%d"), GameInstance->GetActualDifficulty());
+    Difficulty->SetText(FText::FromString(_Difficulty));
+    
     MapCanvas->ClearChildren();
 
     TArray<FMapPath> Levels = GameInstance->GetMapLevels();
 
     float SizeY = 150.f;
-    float SizeX = 200.f;
-    float CenterY = (Levels.Num() * SizeY) * 0.5f;
+    float SizeX = 250.f;
+    float CenterY = -NodeSize.Y * 0.5f;
 
     int32 MaxPathLength = 0;
     for (const FMapPath& P : Levels)
@@ -45,33 +56,33 @@ void UW_MapSelection::BuildMap()
         MaxPathLength = FMath::Max(MaxPathLength, P.Nodes.Num());
     }
 
-    FVector2D RefugePos = FVector2D(0.f, CenterY);
+    FVector2D RefugePos = FVector2D(OffSetX , CenterY);
     SpawnNode(Levels[0].Nodes[0], RefugePos);
     
-    FVector2D CampfirePos = FVector2D(MaxPathLength * SizeX, CenterY);
-    FVector2D FinalPos = FVector2D((MaxPathLength + 1) * SizeX, CenterY);
+    FVector2D CampfirePos = FVector2D(OffSetX + MaxPathLength * SizeX, CenterY);
+    FVector2D FinalPos = FVector2D(OffSetX + (MaxPathLength + 1) * SizeX, CenterY);
 
     for (int32 p = 0; p < Levels.Num(); p++)
     {
-        float Y = p * SizeY;
+        float Y = p * SizeY - ((Levels.Num() * SizeY) * 0.5f);
         const TArray<FLevelTypeData>& Nodes = Levels[p].Nodes;
 
-        FVector2D FirstMiddlePos = FVector2D(SizeX, Y);
+        FVector2D FirstMiddlePos = FVector2D(OffSetX + SizeX, Y);
         SpawnArrow(RefugePos, FirstMiddlePos);
-
-            for (int32 n = 1; n < Nodes.Num(); n++)
+        
+        for (int32 n = 1; n < Nodes.Num(); n++)
         {
-            FVector2D NodePos = FVector2D( n * SizeX, Y);
+            FVector2D NodePos = FVector2D( OffSetX + (n * SizeX), Y);
 
             SpawnNode(Nodes[n], NodePos);
             
             if (n > 1)
             {
-                FVector2D PrevPos = FVector2D((n - 1) * SizeX, Y);
+                FVector2D PrevPos = FVector2D(OffSetX + (n - 1) * SizeX, Y);
                 SpawnArrow(PrevPos, NodePos);
             }
         }
-        FVector2D LastPos = FVector2D((Nodes.Num() - 1) * SizeX, Y);
+        FVector2D LastPos = FVector2D(OffSetX + (Nodes.Num() - 1) * SizeX, Y);
         SpawnArrow(LastPos, CampfirePos);
         
     }
@@ -80,7 +91,7 @@ void UW_MapSelection::BuildMap()
     SpawnNode(GameInstance->GetSharedFinalGameplay(), FinalPos);
 }
 
-void UW_MapSelection::SpawnNode(FLevelTypeData NodeData, FVector2D Position)//WIP drag map or focus on current node
+void UW_MapSelection::SpawnNode(FLevelTypeData NodeData, FVector2D Position)
 {
     if (!NodeWidgetClass)
     {
@@ -94,6 +105,10 @@ void UW_MapSelection::SpawnNode(FLevelTypeData NodeData, FVector2D Position)//WI
     }
     
     NodeWidget->InitNode(NodeData);
+    
+    UPaperSprite** Sprite = NodeTextures.Find(NodeData.LevelType);
+    if (Sprite)
+        NodeWidget->SetNodeSprite(*Sprite);
     
     bool bIsCurrent = false;
     if (NodeData.BranchIndex == GameInstance->GetCurrentBranchIndex() && NodeData.NodeIndex == GameInstance->GetCurrentNodeIndex())
@@ -111,7 +126,7 @@ void UW_MapSelection::SpawnNode(FLevelTypeData NodeData, FVector2D Position)//WI
     UCanvasPanelSlot* _Slot = MapCanvas->AddChildToCanvas(NodeWidget);
     _Slot->SetPosition(Position);
     _Slot->SetSize(NodeSize);
-    _Slot->SetAnchors(FAnchors(0.f));
+    _Slot->SetAnchors(FAnchors(0.f, 0.5f));
 }
 
 void UW_MapSelection::SpawnArrow(FVector2D From, FVector2D To)
@@ -128,8 +143,8 @@ void UW_MapSelection::SpawnArrow(FVector2D From, FVector2D To)
     UCanvasPanelSlot* _Slot = MapCanvas->AddChildToCanvas(Arrow);
     if (!_Slot) return;
 
-    FVector2D NewFrom = From + FVector2D(NodeSize.X, NodeSize.Y * 0.5f);
-    FVector2D NewTo = To + FVector2D(0.f, NodeSize.Y * 0.5f);
+    FVector2D NewFrom = From + FVector2D(NodeSize.X, 0.f);
+    FVector2D NewTo = To;
     FVector2D Mid = (NewFrom + NewTo) * 0.5f;
 
     float Distance = FVector2D::Distance(NewFrom, NewTo);
@@ -137,8 +152,8 @@ void UW_MapSelection::SpawnArrow(FVector2D From, FVector2D To)
     float Angle = FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X));
 
     _Slot->SetPosition(Mid - FVector2D(Distance * 0.5f, 15.f));
-    _Slot->SetSize(FVector2D(Distance, 30.f));
-    _Slot->SetAnchors(FAnchors(0.f));
+    _Slot->SetSize(FVector2D(Distance, 200.f));
+    _Slot->SetAnchors(FAnchors(0.f, 0.5f));
 
     Arrow->SetRenderTransformAngle(Angle);
 }
@@ -185,12 +200,12 @@ void UW_MapSelection::OpenLevel(FLevelTypeData NodeData)
     ELevelType Type = NodeData.LevelType;
     switch (Type)
     {
-    case ELevelType::Refuge : UGameplayStatics::OpenLevel(this, FName("Refuge")); break;
+    case ELevelType::Refuge : GameInstance->Trackers.NbOfRefugeTaken++; UGameplayStatics::OpenLevel(this, FName("Refuge")); break;
     case ELevelType::Invasion : UGameplayStatics::OpenLevel(this, FName("TestMap")); break;
-    case ELevelType::Rampart : ; break;
-    case ELevelType::Campfire : ; break;
-    case ELevelType::BloodyChamber : ; break;
-    case ELevelType::MutationChamber : ; break;
+    case ELevelType::Rampart : GameInstance->Trackers.NbOfEvolutionChamberTaken++; UGameplayStatics::OpenLevel(this, FName("EvolutionChamber")) ; break;
+    case ELevelType::Campfire : ; GameInstance->Trackers.NbOfCampFireTaken++; UGameplayStatics::OpenLevel(this, FName("CampFire")) ; break;
+    case ELevelType::BloodyChamber : ; GameInstance->Trackers.NbOfBloodyChamberTaken++; UGameplayStatics::OpenLevel(this, FName("EvolutionChamber")) ; break;
+    case ELevelType::MutationChamber : GameInstance->Trackers.NbOfEvolutionChamberTaken++; UGameplayStatics::OpenLevel(this, FName("EvolutionChamber")) ; break;
     default: ; break;
     }
 }

@@ -5,7 +5,9 @@
 #include "GenerateManager.h"
 #include "UA_Game.h"
 #include "Components/Button.h"
+#include "Components/Image.h"
 #include "Components/TextBlock.h"
+#include "PaperSprite.h"
 #include "Kismet/GameplayStatics.h"
 
 UW_NewPlantPopUp::UW_NewPlantPopUp(const FObjectInitializer& ObjectInitializer)
@@ -24,22 +26,28 @@ void UW_NewPlantPopUp::NativeConstruct()
 		UE_LOG(LogTemp, Error, TEXT("NewPlantPopUp2"));
 		UnlockButton->OnPressed.AddDynamic(this, &UW_NewPlantPopUp::OnUnlockClicked);
 	}
-	
-	if (PlantNameText)
-	{
-		PlantNameText->SetText(FText::FromString(PlantName));
-	}
-	
-	if (PlantDescriptionText)
-	{
-		PlantDescriptionText->SetText(FText::FromString(PlantData->PlantDescription));
-	}
 }
 
 void UW_NewPlantPopUp::InitPopUp(FString _PlantName, FPlantData& _PlantData)
 {
 	PlantName = _PlantName;
 	PlantData = &_PlantData;
+
+	if (PlantNameText)
+		PlantNameText->SetText(FText::FromString(PlantName));
+
+	if (PlantDescriptionText)
+		PlantDescriptionText->SetText(FText::FromString(PlantData->PlantDescription));
+
+	UE_LOG(LogTemp, Warning, TEXT("Icon is: %s"), PlantData->Icon ? *PlantData->Icon->GetName() : TEXT("NULL"));
+	UE_LOG(LogTemp, Warning, TEXT("PlantIcon widget is: %s"), PlantIcon ? TEXT("VALID") : TEXT("NULL"));
+
+	if (PlantIcon && PlantData->Icon)
+	{
+		FSlateBrush Brush;
+		Brush.SetResourceObject(PlantData->Icon);
+		PlantIcon->SetBrush(Brush);
+	}
 }
 
 void UW_NewPlantPopUp::OnUnlockClicked()

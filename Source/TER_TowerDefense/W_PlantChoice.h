@@ -32,9 +32,6 @@ public:
 	UPROPERTY(meta = (BindWidget))
 	UButton* ConfirmButton;
 
-	UPROPERTY(meta = (BindWidget))
-	UTextBlock* ConfirmButtonText;
-
 	UPROPERTY(EditDefaultsOnly, Category = "PlantChoice")
 	TSubclassOf<UW_PlantCard> PlantCardClass;
 

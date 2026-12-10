@@ -8,6 +8,9 @@
 #include "ResourceManager.h"
 #include "Blueprint/UserWidget.h"
 
+float AGridManager::CellSizeXGlobal = 0.f;
+float AGridManager::CellSizeYGlobal = 0.f;
+
 AGridManager::AGridManager()
 {
 }
@@ -19,15 +22,15 @@ void AGridManager::BeginPlay()
     FVector MeshOrigin, MeshExtent;
     VisualMesh->GetLocalBounds(MeshOrigin, MeshExtent);
 
-    CellSizeX = (MeshExtent.X * 2.f) / NumCols;
-    CellSizeY = (MeshExtent.Y * 2.f) / NumRows;
+    CellSizeXGlobal = (MeshExtent.X * 2.f) / NumCols;
+    CellSizeYGlobal = (MeshExtent.Y * 2.f) / NumRows;
     GridOrigin = GetActorLocation() - FVector(MeshExtent.X, MeshExtent.Y, 0.f);
     float GridZ = GetActorLocation().Z + MeshExtent.Z;
     GridOrigin.Z = GridZ; 
 
     UE_LOG(LogTemp, Warning, TEXT("MeshExtent: %s"), *MeshExtent.ToString());
     UE_LOG(LogTemp, Warning, TEXT("GridOrigin: %s"), *GridOrigin.ToString());
-    UE_LOG(LogTemp, Warning, TEXT("CellSize: %f x %f"), CellSizeX, CellSizeY);
+    UE_LOG(LogTemp, Warning, TEXT("CellSize: %f x %f"), CellSizeXGlobal, CellSizeYGlobal);
 
     Cells.SetNum(NumRows * NumCols);
     for (int32 R = 0; R < NumRows; R++)
@@ -42,20 +45,20 @@ void AGridManager::BeginPlay()
 
     for (const FGridCell& Cell : Cells)
     {
-        FVector Center = Cell.GetWorldCenter(GridOrigin, CellSizeX, CellSizeY);
+        FVector Center = Cell.GetWorldCenter(GridOrigin, CellSizeXGlobal, CellSizeYGlobal);
         DrawDebugBox(GetWorld(), Center,
-            FVector(CellSizeX * 0.5f, CellSizeY * 0.5f, 1.f),
+            FVector(CellSizeXGlobal * 0.5f, CellSizeYGlobal * 0.5f, 1.f),
             FColor::Green, false, 30.f, 0, 0.3f);
     }
     
     FVector EventTriggerPos = GridOrigin + FVector(
-        (NumCols * CellSizeX) * 0.5f,
-        -CellSizeY * 0.5f - 50,
+        (NumCols * CellSizeXGlobal) * 0.5f,
+        -CellSizeYGlobal * 0.5f - 50,
         0.f
     );
     
     EventTrigger->SetWorldLocation(EventTriggerPos);
-    EventTrigger->SetBoxExtent(FVector(NumCols * CellSizeX * 0.5f, CellSizeY * 0.5f, 50.f));
+    EventTrigger->SetBoxExtent(FVector(NumCols * CellSizeXGlobal * 0.5f, CellSizeYGlobal * 0.5f, 20.f));
     EventTrigger->OnComponentBeginOverlap.AddDynamic(this, &AGridManager::OnEventTrigger);
     EventTrigger->SetHiddenInGame(false);
     EventTrigger->ShapeColor = FColor::Red;
@@ -72,8 +75,8 @@ bool AGridManager::IsValidCell(int32 Row, int32 Col) const
 
 FGridCell* AGridManager::GetCellFromWorld(FVector WorldPos)
 {
-    int32 Col = FMath::FloorToInt((WorldPos.X - GridOrigin.X) / CellSizeX);
-    int32 Row = FMath::FloorToInt((WorldPos.Y - GridOrigin.Y) / CellSizeY);
+    int32 Col = FMath::FloorToInt((WorldPos.X - GridOrigin.X) / CellSizeXGlobal);
+    int32 Row = FMath::FloorToInt((WorldPos.Y - GridOrigin.Y) / CellSizeYGlobal);
 
     if (!IsValidCell(Row, Col))
         return nullptr;
@@ -87,7 +90,7 @@ FVector AGridManager::SnapToGrid(FVector WorldPos)
     if (!Cell)
         return WorldPos;
 
-    return Cell->GetWorldCenter(GridOrigin, CellSizeX, CellSizeY);
+    return Cell->GetWorldCenter(GridOrigin, CellSizeXGlobal, CellSizeYGlobal);
 }
 
 bool AGridManager::PlacePlant(APlantBase* Plant, int32 Row, int32 Col)
@@ -122,7 +125,7 @@ APlantBase* AGridManager::SpawnPlant(TSubclassOf<APlantBase> PlantClass, int32 R
 
     FGridCell& Cell = Cells[Row * NumCols + Col];
 
-    FVector WorldCenter = Cell.GetWorldCenter(GridOrigin, CellSizeX, CellSizeY);
+    FVector WorldCenter = Cell.GetWorldCenter(GridOrigin, CellSizeXGlobal, CellSizeYGlobal);
     FActorSpawnParameters Params;
     Params.SpawnCollisionHandlingOverride =
         ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -156,13 +159,8 @@ AEnemyBase* AGridManager::SpawnEnemy(TSubclassOf<AEnemyBase> EnemyClass, int32 R
         return nullptr;
 
     FGridCell& Cell = Cells[Row * NumCols + Col];
-    if (!Cell.IsEmpty())
-    {
-        UE_LOG(LogTemp, Warning, TEXT("Cell [%d,%d] already occupied"), Row, Col);
-        return nullptr;
-    }
 
-    FVector WorldCenter = Cell.GetWorldCenter(GridOrigin, CellSizeX, CellSizeY);
+    FVector WorldCenter = Cell.GetWorldCenter(GridOrigin, CellSizeXGlobal, CellSizeYGlobal);
     FActorSpawnParameters Params;
     Params.SpawnCollisionHandlingOverride =
         ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -187,15 +185,15 @@ AEnemyBase* AGridManager::SpawnEnemy(TSubclassOf<AEnemyBase> EnemyClass, int32 R
 AEnemyBase* AGridManager::SpawnEnemy(TSubclassOf<AEnemyBase> EnemyClass)
 {
     int32 Col = FMath::RandRange(0, NumCols - 1);
-    return SpawnEnemy(EnemyClass, 7, Col);
+    return SpawnEnemy(EnemyClass, NumRows - 1, Col);
 }
 
 bool AGridManager::WorldToGrid(FVector WorldPos, int32& OutRow, int32& OutCol)
 {
     FVector LocalPos = WorldPos - GridOrigin;
 
-    OutCol = FMath::FloorToInt(LocalPos.X / CellSizeX);
-    OutRow = FMath::FloorToInt(LocalPos.Y / CellSizeY);
+    OutCol = FMath::FloorToInt(LocalPos.X / CellSizeXGlobal);
+    OutRow = FMath::FloorToInt(LocalPos.Y / CellSizeYGlobal);
 
     return IsValidCell(OutRow, OutCol);
 }
@@ -250,6 +248,8 @@ void AGridManager::OnEventTrigger(UPrimitiveComponent* OverlappedComp, AActor* O
         {
             Widget->AddToViewport();
             PC->SetPause(true);
+            PC->bShowMouseCursor = true;
+            PC->SetInputMode(FInputModeUIOnly());
         }
     }
 }

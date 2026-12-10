@@ -112,6 +112,7 @@ void UW_PlantChoice::OnConfirmClicked()
     
     if (AMC* MC = GI->MC.Get())
     {
+        GI->SelectedPlants = SelectedPlants;
         MC->RefreshSlotsFromGameInstance();
     }
 

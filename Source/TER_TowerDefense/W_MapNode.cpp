@@ -1,9 +1,11 @@
 ﻿#include "W_MapNode.h"
 
 #include "UA_Game.h"
-#include "LevelManager.h"
+#include "PaperSprite.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
+
+class UPaperSprite;
 
 void UW_MapNode::NativeConstruct()
 {
@@ -37,4 +39,17 @@ void UW_MapNode::SetIsCurrent(bool bIsCurrent)
 	{
 		NodeName->SetColorAndOpacity(bIsCurrent ? FSlateColor(FLinearColor::Red) : FSlateColor(FLinearColor::White));
 	}
+}
+
+void UW_MapNode::SetNodeSprite(UPaperSprite* Sprite)
+{
+	if (!Sprite) return;
+
+	FSlateBrush Brush;
+	Brush.SetResourceObject(Sprite);
+	FButtonStyle Style = NodeButton->GetStyle();
+	Style.Normal = Brush;
+	Style.Hovered = Brush;
+	Style.Pressed = Brush;
+	NodeButton->SetStyle(Style);
 }

@@ -46,20 +46,16 @@ class TER_TOWERDEFENSE_API AGridManager : public AGenerateManager
 	public:
 	AGridManager();
 	
+	static float CellSizeXGlobal;
+	static float CellSizeYGlobal;	
 	
 	void InitGameplay();
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grid")
-	int32 NumRows = 8;
+	int32 NumRows = 9;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grid")
-	int32 NumCols = 12;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grid")
-	float CellSizeX = 10.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grid")
-	float CellSizeY = 10.f;
+	int32 NumCols = 6;
 
 	UPROPERTY()
 	TArray<FGridCell> Cells;
@@ -76,7 +72,7 @@ class TER_TOWERDEFENSE_API AGridManager : public AGenerateManager
 	UFUNCTION(BlueprintCallable, Category = "Grid")
 	APlantBase* SpawnPlant(TSubclassOf<APlantBase> PlantClass, int32 Row, int32 Col);
 	
-	UFUNCTION(BlueprintCallable, Category = "Grid")
+	UFUNCTION(BlueprintCallable, Category = "Grid")	
 	AEnemyBase* SpawnEnemy(TSubclassOf<AEnemyBase> EnemyClass, int32 Row, int32 Col);
 	AEnemyBase* SpawnEnemy(TSubclassOf<AEnemyBase> EnemyClass);
 	

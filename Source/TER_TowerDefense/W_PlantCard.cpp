@@ -3,6 +3,7 @@
 #include "W_PlantChoice.h"
 #include "Components/Button.h"
 #include "Components/Image.h"
+#include "PaperSprite.h"
 #include "Components/TextBlock.h"
 
 void UW_PlantCard::NativeConstruct()
@@ -33,7 +34,9 @@ void UW_PlantCard::InitAsCard(FString Key, FPlantData& Data, bool bSelected, UW_
 
 	if (PlantIconImage && Data.Icon)
 	{
-		PlantIconImage->SetBrushFromTexture(Data.Icon);
+		FSlateBrush Brush;
+		Brush.SetResourceObject(Data.Icon);
+		PlantIconImage->SetBrush(Brush);
 	}
 }
 
@@ -58,7 +61,9 @@ void UW_PlantCard::InitAsSlot(int32 Index, FPlantData* Data, UW_PlantChoice* Own
 	{
 		if (bFilled && Data->Icon)
 		{
-			PlantIconImage->SetBrushFromTexture(Data->Icon);
+			FSlateBrush Brush;
+			Brush.SetResourceObject(Data->Icon);
+			PlantIconImage->SetBrush(Brush);
 		}
 	}
 }

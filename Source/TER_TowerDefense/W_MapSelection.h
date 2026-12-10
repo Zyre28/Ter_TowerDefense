@@ -12,6 +12,7 @@
 /**
  * 
  */
+class UPaperSprite;
 class UButton;
 class UImage;
 class UCanvasPanel;
@@ -30,6 +31,18 @@ public:
 	TSubclassOf<UUserWidget> NodeWidgetClass;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Map")
+	TMap<ELevelType, UPaperSprite*> NodeTextures;
+	
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* Life;
+	
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* Level;
+	
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* Difficulty;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Map")
 	UTexture2D* ArrowTexture;
 
 	UPROPERTY(meta = (BindWidget))
@@ -37,6 +50,8 @@ public:
 
 	UPROPERTY(EditDefaultsOnly)
 	FVector2D NodeSize = FVector2D(130.f, 130.f);
+	
+	float OffSetX = 175.f;
 	
 	void BuildMap();
 

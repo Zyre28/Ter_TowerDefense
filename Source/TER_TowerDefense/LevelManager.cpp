@@ -8,6 +8,7 @@
 #include "MC.h"
 #include "UA_Game.h"
 #include "LevelType.h"
+#include "W_PlantReloadBar.h"
 #include "Math/UnrealMathUtility.h"
 #include "Blueprint/UserWidget.h"
 
@@ -41,7 +42,19 @@ void ALevelManager::BeginPlay()
 void ALevelManager::StartLevel()
 {
 	UE_LOG(LogTemp, Warning, TEXT("Level STARTED after confirmation"));
+	
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (!PC || !PlantReloadWidgetClass) return;
+	
+	UW_PlantReloadBar* PlantReloadBarWidget = CreateWidget<UW_PlantReloadBar>(PC, PlantReloadWidgetClass);
+	if (!PlantReloadBarWidget) return;
+	
+	PlantReloadBarWidget->InitBar();
 
+	PlantReloadBarWidget->AddToViewport();
+	
+	UE_LOG(LogTemp, Warning, TEXT("PlantReload is ok"));
+	
 	FLevelTypeData LevelType = {ELevelType::Invasion, 1};
 	SelectionLevel(LevelType);
 }
@@ -185,7 +198,7 @@ EEnemyType ALevelManager::PickEnemyFromPool(const TArray<FEnemyTypeData>& Pool, 
 
 void ALevelManager::MakeLevel1()
 {
-	int32 BaseEnemies = FMath::RandRange(20, 30);
+	int32 BaseEnemies = FMath::RandRange(1, 1);
 	
 	float DifficultyBonus = GameInstance->GetActualDifficulty() * 0.1f;
 	float LevelMultiplier = ActualLevel * 0.1f;
@@ -307,7 +320,7 @@ void ALevelManager::TrySpawnNext()
 
 	if (*Still > 0 && CurrentEnemyIndex < List->Num())
 	{
-		float Delay = bEndOfWave ? FMath::FRandRange(0.0f, 0.2f) : FMath::FRandRange(0.0f, MaxSpawnDelay);
+		float Delay = bEndOfWave ? FMath::FRandRange(0.0f, 0.3f) : FMath::FRandRange(0.0f, MaxSpawnDelay);
 		GetWorldTimerManager().SetTimer(SpawnTimerHandle, this, &ALevelManager::TrySpawnNext, Delay, false);
 	}
 }
@@ -354,7 +367,30 @@ void ALevelManager::OnEnemyDied()
 
 void ALevelManager::OnLevelComplete()
 {
-	MC->GetGenerateManager()->EndOfLevel();
+	GameInstance->Trackers.NbOfNodeFinished++;
+	GameInstance->SaveToSlot();
+
+	bool bIsFinalNode = (GameInstance->GetCurrentBranchIndex() == -2 
+					  && GameInstance->GetCurrentNodeIndex() == 1);
+
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (!PC) return;
+
+	if (bIsFinalNode && EndGameWidgetClass)
+	{
+		GameInstance->Trackers.NbOfWin++;
+		UUserWidget* EndWidget = CreateWidget<UUserWidget>(PC, EndGameWidgetClass);
+		if (EndWidget)
+		{
+			EndWidget->AddToViewport();
+			PC->SetInputMode(FInputModeUIOnly());
+			PC->bShowMouseCursor = true;
+		}
+	}
+	else
+	{
+		MC->GetGenerateManager()->EndOfLevel();
+	}
 }
 
 void ALevelManager::ShowPlantSelectionWidget()

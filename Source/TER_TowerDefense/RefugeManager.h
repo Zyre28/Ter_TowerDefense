@@ -2,6 +2,8 @@
 #include "GenerateManager.h"
 #include "RefugeManager.generated.h"
 
+struct FPlantData;
+
 UCLASS()
 class ARefugeManager : public AGenerateManager
 {
@@ -14,6 +16,8 @@ public:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Generator|Refuge")
 	UBoxComponent* EndOfLevelTrigger;
+	
+	FPlantData* FindPlantToUnlock();
 	
 	virtual void OnEventTrigger (
 	UPrimitiveComponent* OverlappedComp,

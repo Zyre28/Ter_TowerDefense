@@ -13,4 +13,6 @@ UCLASS()
 class TER_TOWERDEFENSE_API AEnemyFlag : public AEnemyBase
 {
 	GENERATED_BODY()
+	
+	AEnemyFlag(){};
 };

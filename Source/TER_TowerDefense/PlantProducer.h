@@ -10,18 +10,11 @@ class TER_TOWERDEFENSE_API APlantProducer : public APlantBase
 
 public:
 	APlantProducer();
-
-	// Interval in secondes between each production
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant|Producer")
-	float ProductionInterval = 5.f;
-
-	// Quantity produced each production
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant|Producer")
-	int32 ProductionAmount = 25;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Producer")
 	int32 ProducedResourceType = 0;
 	virtual void Tick(float DeltaTime) override;
+	virtual void SetUniqueUpgrades(TArray<int32> Upgrades) override;
 
 private:
 	float TimeSinceLastProduction = 0.f;

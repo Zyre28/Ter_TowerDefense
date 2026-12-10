@@ -2,6 +2,8 @@
 #include "Components/SphereComponent.h"
 #include "EnemyBase.generated.h"
 
+class UPaperFlipbookComponent;
+class UPaperFlipbook;
 class AMC;
 class APlantBase;
 
@@ -14,22 +16,30 @@ class TER_TOWERDEFENSE_API AEnemyBase : public APawn
 	
 	float TimeRemaining;
 
+	UPROPERTY()
 	AMC* MC;
+	UPROPERTY()
 	APlantBase* Plant;
 
 protected:
-	
 	bool bIsAttackingPlant = false;
 	bool bIsAttackingMC = false;
 	int32 Id;
+	
 public:
 	AEnemyBase();
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy")
-	UStaticMeshComponent* Mesh;
+	UPaperFlipbookComponent* FlipbookComponent;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy")
 	USphereComponent* Sphere;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy|Animation")
+	UPaperFlipbook* WalkFlipbook;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy|Animation")
+	UPaperFlipbook* AttackFlipbook;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy|Stats")
 	float MaxHealth = 100.f;
@@ -60,6 +70,8 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy|Grid")
 	int32 GridCol = 0;
+	
+	bool bIsSlowed = false;
 
 	virtual void BeginPlay() override;
 	
@@ -74,6 +86,8 @@ public:
 	
 	void SetId(int32 _Rank);
 	int32 GetId();
+	
+	void TriggerAttack();
 
 	
 	UFUNCTION()
@@ -108,9 +122,19 @@ public:
 	UPROPERTY(EditAnywhere)
 	USoundBase* DeathSound;
 	
+	UFUNCTION(BlueprintCallable, Category = "Enemy|Animation")
+	void PlayWalkAnimation();
+	
+	UFUNCTION(BlueprintCallable, Category = "Enemy|Animation")
+	void PlayAttackAnimation();
+	
+	
 protected:
 		
 	float TimeSinceMove = 0.f;
 
 	void Move();
+	
+	FTimerHandle ReturnToWalkTimer;
+	void ReturnToWalkAnimation();
 };

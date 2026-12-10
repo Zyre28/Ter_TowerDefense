@@ -34,6 +34,8 @@ void AGenerateManager::EndOfLevel()
     UUA_Game* GameInstance = Cast<UUA_Game>(GetGameInstance());
     if (GameInstance)
     {
+        GameInstance->ActualLevel++;
+        GameInstance->SaveToSlot();
         if (GameInstance->GetCurrentBranchIndex() == -1)
         {
             if (GameInstance->GetMapLevels()[0].Nodes[GameInstance->GetCurrentNodeIndex()].LastOfBranch == true)//WIP

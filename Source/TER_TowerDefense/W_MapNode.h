@@ -5,6 +5,7 @@
 #include "LevelType.h"
 #include "W_MapNode.generated.h"
 
+class UPaperSprite;
 class UUA_Game;
 class UButton;
 class UTextBlock;
@@ -29,11 +30,13 @@ public:
 	
 	void InitNode(FLevelTypeData _NodeData);
 
-	UPROPERTY(BlueprintAssignable)
+	UPROPERTY()
 	FOnNodeSelected OnNodeSelected;
 	
 	UFUNCTION(BlueprintCallable)
 	void SetIsCurrent(bool bIsCurrent);
+	
+	void SetNodeSprite(UPaperSprite* Texture);
 	
 private:
 	FLevelTypeData NodeData;

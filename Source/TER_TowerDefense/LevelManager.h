@@ -62,11 +62,17 @@ public:
 	UFUNCTION()
 	void StartLevel();
 	
-	UPROPERTY(EditDefaultsOnly, Category="UI")
+	UPROPERTY(EditAnywhere, Category="UI")
 	TSubclassOf<UUserWidget> PlantSelectionWidgetClass;
+	
+	UPROPERTY(EditAnywhere, Category="UI")
+	TSubclassOf<UUserWidget> PlantReloadWidgetClass;
 
 	UPROPERTY()
 	UUserWidget* PlantSelectionWidget;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="UI")
+	TSubclassOf<UUserWidget> EndGameWidgetClass;
 	
 	void ShowPlantSelectionWidget();
 	

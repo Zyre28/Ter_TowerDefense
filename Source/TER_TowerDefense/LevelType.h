@@ -6,7 +6,7 @@
 
 UENUM(BlueprintType)
 enum class ELevelType : uint8
-{
+{ 
 	Invasion,
 	Rampart,
 	Campfire,
